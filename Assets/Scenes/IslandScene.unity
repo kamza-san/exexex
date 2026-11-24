@@ -803,7 +803,7 @@ GameObject:
   - component: {fileID: 75809228}
   - component: {fileID: 75809227}
   m_Layer: 5
-  m_Name: Button (3)
+  m_Name: EventeButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -872,7 +872,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 75809228}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 997763730}
+        m_TargetAssemblyTypeName: GameManager, Assembly-CSharp
+        m_MethodName: OnEvent
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &75809228
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1256,6 +1268,7 @@ MonoBehaviour:
   waterToggle: {fileID: 321334282}
   characterImage: {fileID: 1609274747}
   removeOverlayImage: {fileID: 1039098191}
+  gameManager: {fileID: 0}
 --- !u!1 &169748107
 GameObject:
   m_ObjectHideFlags: 0
@@ -1390,6 +1403,7 @@ MonoBehaviour:
   waterToggle: {fileID: 1789199899}
   characterImage: {fileID: 1215730002}
   removeOverlayImage: {fileID: 76577746}
+  gameManager: {fileID: 0}
 --- !u!1 &176185430
 GameObject:
   m_ObjectHideFlags: 0
@@ -1590,7 +1604,7 @@ GameObject:
   - component: {fileID: 257288085}
   - component: {fileID: 257288084}
   m_Layer: 5
-  m_Name: Button (2)
+  m_Name: ExploreeButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1659,7 +1673,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 257288085}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 997763730}
+        m_TargetAssemblyTypeName: GameManager, Assembly-CSharp
+        m_MethodName: OnExplore
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &257288085
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2187,7 +2213,7 @@ GameObject:
   - component: {fileID: 409909702}
   - component: {fileID: 409909701}
   m_Layer: 5
-  m_Name: Button (1)
+  m_Name: DivideButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2256,7 +2282,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 409909702}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 997763730}
+        m_TargetAssemblyTypeName: GameManager, Assembly-CSharp
+        m_MethodName: OnDivide
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &409909702
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2922,7 +2960,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 698182195}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 997763730}
+        m_TargetAssemblyTypeName: GameManager, Assembly-CSharp
+        m_MethodName: OnReport
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &698182195
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3121,6 +3171,7 @@ MonoBehaviour:
   waterToggle: {fileID: 587543840}
   characterImage: {fileID: 1411033867}
   removeOverlayImage: {fileID: 15557710}
+  gameManager: {fileID: 0}
 --- !u!1 &848860873
 GameObject:
   m_ObjectHideFlags: 0
@@ -3288,7 +3339,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &863832934
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3530,9 +3581,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 997763729}
-  - component: {fileID: 997763728}
-  - component: {fileID: 997763727}
-  - component: {fileID: 997763726}
+  - component: {fileID: 997763730}
   m_Layer: 0
   m_Name: GameManagers
   m_TagString: Untagged
@@ -3540,87 +3589,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &997763726
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 997763725}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d581561b4d637214d8a57764898e1917, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GameManager
-  currentDay: 1
-  dayText: {fileID: 641344047}
-  reportPanel: {fileID: 863832933}
-  dividePanel: {fileID: 1950994147}
-  explorePanel: {fileID: 2138058003}
-  eventPanel: {fileID: 1240373814}
-  logPanel: {fileID: 318528636}
-  reportTabButton: {fileID: 698182194}
-  divideTabButton: {fileID: 409909701}
-  exploreTabButton: {fileID: 257288084}
-  eventTabButton: {fileID: 75809227}
-  eventDescText: {fileID: 1909368554}
-  choiceToggles:
-  - {fileID: 1044949633}
-  - {fileID: 1783207576}
-  - {fileID: 2033356498}
-  - {fileID: 1364885958}
-  survivorSlots:
-  - {fileID: 2021635572}
-  - {fileID: 161229989}
-  - {fileID: 818179189}
-  - {fileID: 174386530}
-  customFont: {fileID: 11400000, guid: bf258abf6f4db8b43b76184f58e05622, type: 2}
---- !u!114 &997763727
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 997763725}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c3004a9027b64d349a91849d90106032, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EventManager
---- !u!114 &997763728
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 997763725}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 919727f4ffc4aa24cb0992a421ded5fb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::StateManager
-  foodCount: 4
-  waterCount: 4
-  ownedNonStackableItems: 020000000300000007000000
-  survivors: []
-  itemDatabase:
-  - {fileID: 11400000, guid: 891a3cc22a948154182a9c7b1cafb8ea, type: 2}
-  - {fileID: 11400000, guid: 44d4b3715c9ff4a46a9a8697e1f80e0e, type: 2}
-  - {fileID: 11400000, guid: 8a6958c2cdcaab5439794844d2718405, type: 2}
-  - {fileID: 11400000, guid: c7299656a01a446499ed788ec8e3c2bb, type: 2}
-  - {fileID: 11400000, guid: 9860b9f65fc3ebb47a222fb329acaa30, type: 2}
-  - {fileID: 11400000, guid: 1bae550dfe6d85446816e4cb56e4076f, type: 2}
-  - {fileID: 11400000, guid: 1f690b3f8e12ded44b620c9663008e5d, type: 2}
-  - {fileID: 11400000, guid: e7f95becdfdb014418c3cadc2924448c, type: 2}
-  - {fileID: 11400000, guid: 69cc642209c346e41a34bacf0775c248, type: 2}
-  - {fileID: 11400000, guid: 2957785507fe2174fb2c3b6d078a5d1e, type: 2}
-  - {fileID: 11400000, guid: 6573f943f3ce80f4795356d5d6e3292c, type: 2}
-  - {fileID: 11400000, guid: 10dc7f1a7be65714f812a9e379872084, type: 2}
-  - {fileID: 11400000, guid: 058b27604eeeee0478af78bed10cbb04, type: 2}
-  - {fileID: 11400000, guid: 5483186373f5efb41a2ce27893153767, type: 2}
-  - {fileID: 11400000, guid: d903c80e36bd58145bd7c7fdf2a96fa4, type: 2}
-  - {fileID: 11400000, guid: 3bd78228f32c55443a0ab5906c3d7c71, type: 2}
-  - {fileID: 11400000, guid: e1b9b187118927e4ea8a7a1ec386f1c3, type: 2}
 --- !u!4 &997763729
 Transform:
   m_ObjectHideFlags: 0
@@ -3636,6 +3604,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &997763730
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 997763725}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d581561b4d637214d8a57764898e1917, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameManager
+  Report: {fileID: 863832933}
+  Divide: {fileID: 1950994147}
+  Explore: {fileID: 2138058003}
+  Event: {fileID: 1240373814}
 --- !u!1 &1039098189
 GameObject:
   m_ObjectHideFlags: 0
@@ -4483,7 +4467,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1240373815
 RectTransform:
   m_ObjectHideFlags: 0
@@ -6774,6 +6758,7 @@ MonoBehaviour:
   waterToggle: {fileID: 557026572}
   characterImage: {fileID: 1723263857}
   removeOverlayImage: {fileID: 1133108056}
+  gameManager: {fileID: 0}
 --- !u!1 &2033356496
 GameObject:
   m_ObjectHideFlags: 0
