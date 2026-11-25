@@ -25,6 +25,8 @@ public class StatusDisplayUI : MonoBehaviour
     public TMP_Text waterText;
     public TMP_Text foodText;
     public TMP_Text toolsText;
+    [Header("보고서 텍스트 (Report)")]
+    public TMP_Text reportText;
 
     // StateManager에 정의된 물자 키 목록
     private readonly string[] supplyKeys = { "k", "h", "t", "c", "u", "a", "s", "r", "d", "m", "f", "g", "p", "l", "b" };
@@ -70,6 +72,10 @@ public class StatusDisplayUI : MonoBehaviour
                 }
             }
             toolsText.text = ownedTools.Count > 0 ? string.Join(", ", ownedTools) : "None";
+        }
+        if (reportText != null && ReportManager.Instance != null)
+        {
+            reportText.text = ReportManager.Instance.GetReport();
         }
     }
 

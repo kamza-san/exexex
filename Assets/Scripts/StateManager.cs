@@ -168,10 +168,10 @@ public class StateManager : MonoBehaviour
     {
         switch (targetStat)
         {
-            case st.Thirsty:    return UnityEngine.Random.Range(1, 3); // 1~2일
-            case st.Hunger:     return UnityEngine.Random.Range(2, 4); // 2~3일
-            case st.Hurt:       return UnityEngine.Random.Range(2, 4); // 2~3일
-            case st.SevereHurt: return UnityEngine.Random.Range(1, 4); // 1~3일
+            case st.Thirsty:    return UnityEngine.Random.Range(2, 4); // 2~3일 -> 당일 차감 후 다음 날 1~2일 표시
+            case st.Hunger:     return UnityEngine.Random.Range(2, 4); // 2~3일 -> 당일 차감 후 다음 날 1~2일 표시
+            case st.Hurt:       return UnityEngine.Random.Range(3, 5); // 3~4일 -> 당일 차감 후 다음 날 2~3일 표시
+            case st.SevereHurt: return UnityEngine.Random.Range(2, 5); // 2~4일 -> 당일 차감 후 다음 날 1~3일 표시
             default:            return 1;
         }
     }
