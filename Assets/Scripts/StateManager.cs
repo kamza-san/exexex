@@ -219,4 +219,14 @@ public class StateManager : MonoBehaviour
     {
         return supplies.ContainsKey(itemKey) && supplies[itemKey];
     }
+
+    public bool IsAllDead()
+    {
+        foreach (string name in charNames)
+        {
+            if (!IsDead(name))
+                return false;
+        }
+        return true;
+    }
 }

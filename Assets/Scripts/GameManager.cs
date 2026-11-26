@@ -103,6 +103,18 @@ public class GameManager : MonoBehaviour
 
     public void NextDay()
     {
+        if (SceneFadeManager.Instance != null)
+        {
+            SceneFadeManager.Instance.PlayNextDayTransition(ExecuteNextDayLogic);
+        }
+        else
+        {
+            ExecuteNextDayLogic();
+        }
+    }
+
+    private void ExecuteNextDayLogic()
+    {
         // (1) 어제 보고서 초기화
         if (ReportManager.Instance != null)
             ReportManager.Instance.ClearReport();
@@ -121,7 +133,16 @@ public class GameManager : MonoBehaviour
 
         // (5) 기존 상태 이상 일수 1일 차감 및 사망 판정
         if (StateManager.Instance != null)
+        {
             StateManager.Instance.NextDay();
+
+            // 전원 사망 시 다음 날 화면을 열지 않고 즉시 Gameover 씬으로 전환
+            if (StateManager.Instance.IsAllDead())
+            {
+                UnityEngine.SceneManagement.SceneManager.LoadScene("Gameover");
+                return;
+            }
+        }
 
         // (6) 날짜 1일 증가 및 UI 갱신
         currentDay++;

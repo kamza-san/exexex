@@ -432,8 +432,10 @@ public class EventManager : MonoBehaviour
 
     private void TriggerEnding(string endingID)
     {
-        Debug.Log($"[엔딩 달성] 엔딩 ID: {endingID}");
-        // TODO: 엔딩 UI 또는 씬 전환 로직 연결
+        if (SceneFadeManager.Instance != null)
+        {
+            SceneFadeManager.Instance.LoadSceneWithFade(endingID);
+        }
     }
 
     public void ResetEventSystem()
