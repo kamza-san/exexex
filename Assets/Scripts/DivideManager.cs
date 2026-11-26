@@ -57,11 +57,10 @@ public class DivideManager : MonoBehaviour
         RefreshToggleInteractable();
     }
 
-    // 캐릭터별 허기(4~7일), 탈수(3~5일) 발동 목표 일수 랜덤 재설정
     private void RollNewLimits(CharacterDivideUI ui)
     {
-        ui.currentHungerLimit = Random.Range(4, 8);   // 4 ~ 7일
-        ui.currentThirstyLimit = Random.Range(3, 6);  // 3 ~ 5일
+        ui.currentHungerLimit = Random.Range(5, 9);   // 5 ~ 8일
+        ui.currentThirstyLimit = Random.Range(4, 8);  // 4 ~ 7일
     }
 
     // =========================================================

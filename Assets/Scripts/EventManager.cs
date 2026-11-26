@@ -54,6 +54,22 @@ public class EventManager : MonoBehaviour
     }
 
     // =========================================================
+    // [추가] 일반 보급품 + 식량("e") / 식수("w") 통합 보유 여부 확인
+    // =========================================================
+    private bool HasRequiredItem(SupplyItemSO item)
+    {
+        if (item == null || StateManager.Instance == null || string.IsNullOrWhiteSpace(item.itemKey))
+            return false;
+
+        string key = item.itemKey.Trim().ToLower();
+
+        if (key == "e") return StateManager.Instance.GetFood() > 0;
+        if (key == "w") return StateManager.Instance.GetWater() > 0;
+
+        return StateManager.Instance.HasSupply(key);
+    }
+
+    // =========================================================
     // 1. 토글 1개 선택 시 나머지 토글 자동 해제 및 실시간 UI 갱신
     // =========================================================
     private void OnChoiceToggleChanged(int changedIndex, bool isOn)
@@ -86,9 +102,7 @@ public class EventManager : MonoBehaviour
             if (i < currentEvent.itemChoices.Count)
             {
                 ItemChoiceOption option = currentEvent.itemChoices[i];
-                bool hasItem = option.requiredItem != null &&
-                               StateManager.Instance != null &&
-                               StateManager.Instance.HasSupply(option.requiredItem.itemKey);
+                bool hasItem = HasRequiredItem(option.requiredItem);
 
                 slot.choiceToggle.interactable = hasItem;
                 if (slot.removeObj != null)
@@ -171,7 +185,7 @@ public class EventManager : MonoBehaviour
             {
                 int beforeWater = sm.GetWater();
                 sm.ChangeWater(outcome.waterDelta);
-                int actualWaterDelta = sm.GetWater() - beforeWater; // 실제 변한 양 계산
+                int actualWaterDelta = sm.GetWater() - beforeWater;
 
                 if (actualWaterDelta != 0)
                 {
@@ -186,7 +200,7 @@ public class EventManager : MonoBehaviour
             {
                 int beforeFood = sm.GetFood();
                 sm.ChangeFood(outcome.foodDelta);
-                int actualFoodDelta = sm.GetFood() - beforeFood; // 실제 변한 양 계산
+                int actualFoodDelta = sm.GetFood() - beforeFood;
 
                 if (actualFoodDelta != 0)
                 {
@@ -196,19 +210,37 @@ public class EventManager : MonoBehaviour
                 }
             }
 
-            // [기능 1-3] 아이템 증감 (실제로 보유 상태가 바뀐 경우에만 기록)
+            // [기능 1-3] 아이템 증감 (식량 "e" / 식수 "w" 포함 처리)
             if (outcome.itemChanges != null)
             {
                 foreach (var change in outcome.itemChanges)
                 {
-                    if (change != null && change.item != null && !string.IsNullOrWhiteSpace(change.item.itemKey))
-                    {
-                        string key = change.item.itemKey.Trim();
-                        bool hadItem = sm.HasSupply(key);
+                    if (change == null || change.item == null || string.IsNullOrWhiteSpace(change.item.itemKey))
+                        continue;
 
+                    string key = change.item.itemKey.Trim().ToLower();
+
+                    if (key == "e")
+                    {
+                        int before = sm.GetFood();
+                        sm.ChangeFood(change.gain ? 1 : -1);
+                        int actual = sm.GetFood() - before;
+                        if (actual != 0)
+                            resourceLogs.Add(actual > 0 ? $"식량 +{actual}" : $"식량 {actual}");
+                    }
+                    else if (key == "w")
+                    {
+                        int before = sm.GetWater();
+                        sm.ChangeWater(change.gain ? 1 : -1);
+                        int actual = sm.GetWater() - before;
+                        if (actual != 0)
+                            resourceLogs.Add(actual > 0 ? $"식수 +{actual}" : $"식수 {actual}");
+                    }
+                    else
+                    {
+                        bool hadItem = sm.HasSupply(key);
                         sm.SetSupply(key, change.gain);
 
-                        // 실제로 없던 걸 얻었거나(false -> true), 있던 걸 잃었을 때만(true -> false) 로그 추가
                         if (hadItem != change.gain)
                         {
                             string displayName = !string.IsNullOrWhiteSpace(change.item.itemName)
@@ -375,8 +407,7 @@ public class EventManager : MonoBehaviour
                     if (slot.itemIcon != null)
                         slot.itemIcon.sprite = option.requiredItem.icon;
 
-                    bool hasItem = StateManager.Instance != null &&
-                                   StateManager.Instance.HasSupply(option.requiredItem.itemKey);
+                    bool hasItem = HasRequiredItem(option.requiredItem);
 
                     slot.choiceToggle.interactable = hasItem;
                     if (slot.removeObj != null)

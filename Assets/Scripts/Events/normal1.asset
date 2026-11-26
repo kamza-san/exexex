@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalEventSO
   priority: 10
   eventType: 1
-  storyText: "\uC7A5\uAC11\uCC28\uB97C \uB9CC\uB4E4\uC790!"
+  storyText: testevent itme
   yesBranch:
     outcomes: []
   noBranch:

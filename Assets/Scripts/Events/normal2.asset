@@ -13,38 +13,76 @@ MonoBehaviour:
   m_Name: normal2
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalEventSO
   priority: 10
-  eventType: 0
+  eventType: 1
   storyText: 'testevent '
   yesBranch:
-    outcomes:
-    - weight: 100
-      resultReportText: yes
-      waterDelta: -99
-      foodDelta: -99
-      itemChanges: []
-      stateChange:
-        action: 0
-        targetState: 0
-        targetCount: 1
-      nextEvent: {fileID: 0}
-      delayDays: 0
-      triggerEnding: 0
-      endingID: 
+    outcomes: []
   noBranch:
-    outcomes:
-    - weight: 100
-      resultReportText: no
-      waterDelta: -99
-      foodDelta: -99
-      itemChanges: []
-      stateChange:
-        action: 0
-        targetState: 0
-        targetCount: 0
-      nextEvent: {fileID: 0}
-      delayDays: 0
-      triggerEnding: 0
-      endingID: 
-  itemChoices: []
+    outcomes: []
+  itemChoices:
+  - requiredItem: {fileID: 11400000, guid: f3ac486cab6047f4d89a947f418c5cd7, type: 2}
+    branch:
+      outcomes:
+      - weight: 100
+        resultReportText: "\uC2DD\uB7C9\uC744 \uC120\uD0DD\uD568"
+        waterDelta: 0
+        foodDelta: 0
+        itemChanges: []
+        stateChange:
+          action: 0
+          targetState: 0
+          targetCount: 0
+        nextEvent: {fileID: 0}
+        delayDays: 0
+        triggerEnding: 0
+        endingID: 
+  - requiredItem: {fileID: 11400000, guid: 86dbdd25a3f964b49bb2d3da5e1234a6, type: 2}
+    branch:
+      outcomes:
+      - weight: 0
+        resultReportText: "\uC2DD\uC218\uB97C \uC120\uD0DD\uD568"
+        waterDelta: 0
+        foodDelta: 0
+        itemChanges: []
+        stateChange:
+          action: 0
+          targetState: 0
+          targetCount: 0
+        nextEvent: {fileID: 0}
+        delayDays: 0
+        triggerEnding: 0
+        endingID: 
+  - requiredItem: {fileID: 11400000, guid: e7ee88fd307ea7047bedea8ad0524a4e, type: 2}
+    branch:
+      outcomes:
+      - weight: 100
+        resultReportText: "\uB355\uD2B8\uD14C\uC774\uD504\uB97C \uC120\uD0DD\uD568"
+        waterDelta: 0
+        foodDelta: 0
+        itemChanges: []
+        stateChange:
+          action: 0
+          targetState: 0
+          targetCount: 0
+        nextEvent: {fileID: 0}
+        delayDays: 0
+        triggerEnding: 0
+        endingID: 
+  - requiredItem: {fileID: 11400000, guid: 694df3d0eb90fc94896c4f15729bcb43, type: 2}
+    branch:
+      outcomes:
+      - weight: 100
+        resultReportText: "\uD6A8\uC790\uC190\uC744 \uC120\uD0DD\uD568"
+        waterDelta: 0
+        foodDelta: 0
+        itemChanges: []
+        stateChange:
+          action: 0
+          targetState: 0
+          targetCount: 0
+        nextEvent: {fileID: 0}
+        delayDays: 0
+        triggerEnding: 0
+        endingID: 
   noneChoiceBranch:
     outcomes: []

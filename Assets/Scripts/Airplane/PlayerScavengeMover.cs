@@ -8,11 +8,20 @@ public class PlayerScavengeMover : MonoBehaviour
     [Header("이동 설정")]
     public float moveSpeed = 5f;
 
-    [Header("우클릭 이펙트 (선택 사항)")]
+    [Header("A* 맵 설정")]
+    public LayerMask unwalkableMask;
+    public Vector2 mapCenter = Vector2.zero;
+    public Vector2 mapSize = new Vector2(20f, 12f);
+    public float nodeRadius = 0.2f;
+    public float characterRadius = 0.45f;
+
+    [Header("디버그 및 이펙트")]
+    public bool showObstacleGizmos = true;
     public GameObject clickMarkerPrefab;
 
     private Rigidbody2D rb;
     private Camera mainCam;
+    private AstarMap astarMap;
 
     private List<Vector2> currentPath = new List<Vector2>();
     private int targetIndex = 0;
@@ -29,6 +38,12 @@ public class PlayerScavengeMover : MonoBehaviour
         mainCam = Camera.main;
     }
 
+    void Start()
+    {
+        Physics2D.SyncTransforms();
+        astarMap = new AstarMap(mapCenter, mapSize, nodeRadius, characterRadius, unwalkableMask);
+    }
+
     void Update()
     {
         HandleClickInput();
@@ -36,7 +51,7 @@ public class PlayerScavengeMover : MonoBehaviour
 
     void FixedUpdate()
     {
-        MoveWithoutInertia();
+        MoveAlongPath();
     }
 
     private void HandleClickInput()
@@ -59,12 +74,28 @@ public class PlayerScavengeMover : MonoBehaviour
 
     public void RequestMoveTo(Vector2 destination, bool spawnEffect = false)
     {
-        if (AStarPathfinder2D.Instance == null) return;
+        if (astarMap == null) return;
 
-        List<Vector2> newPath = AStarPathfinder2D.Instance.FindPath(rb.position, destination);
-        if (newPath != null && newPath.Count > 0)
+        // 1. 월드 좌표 -> 그리드 좌표 변환
+        Vector2Int startGrid = astarMap.WorldToGrid(rb.position);
+        Vector2Int targetGrid = astarMap.WorldToGrid(destination);
+
+        if (!astarMap.IsWalkable(targetGrid.x, targetGrid.y))
         {
-            currentPath = newPath;
+            targetGrid = astarMap.FindNearWalkable(targetGrid);
+        }
+
+        // 2. 순수 A* 알고리즘으로 그리드 최단 경로 계산
+        List<Vector2Int> gridPath = Astar.AstarAlgorithm(astarMap, startGrid, targetGrid);
+
+        // 3. 그리드 경로 -> 실제 이동용 월드 좌표 리스트로 변환
+        if (gridPath != null && gridPath.Count > 0)
+        {
+            currentPath.Clear();
+            foreach (Vector2Int cell in gridPath)
+            {
+                currentPath.Add(astarMap.GridToWorld(cell));
+            }
             targetIndex = 0;
 
             if (spawnEffect && clickMarkerPrefab != null)
@@ -74,9 +105,8 @@ public class PlayerScavengeMover : MonoBehaviour
         }
     }
 
-    private void MoveWithoutInertia()
+    private void MoveAlongPath()
     {
-        // 잔여 물리 속도(관성)를 매 프레임 강제로 0으로 초기화
         rb.linearVelocity = Vector2.zero;
 
         if (currentPath == null || targetIndex >= currentPath.Count)
@@ -87,7 +117,6 @@ public class PlayerScavengeMover : MonoBehaviour
         float distance = toWaypoint.magnitude;
         float moveStep = moveSpeed * Time.fixedDeltaTime;
 
-        // 1. 이번 프레임 이동 거리 안에 웨이포인트가 있다면 정확히 그 좌표에 스냅(Snap) 후 다음 점으로 전환
         if (distance <= moveStep)
         {
             rb.MovePosition(currentWaypoint);
@@ -100,11 +129,9 @@ public class PlayerScavengeMover : MonoBehaviour
             return;
         }
 
-        // 2. 아직 거리가 남았다면 일정 속도로 정확한 방향 이동 (관성 없음)
         Vector2 nextPos = rb.position + toWaypoint.normalized * moveStep;
         rb.MovePosition(nextPos);
 
-        // 진행 방향에 맞춰 스프라이트 좌우 반전
         if (Mathf.Abs(toWaypoint.x) > 0.01f)
         {
             Vector3 scale = transform.localScale;
@@ -122,6 +149,27 @@ public class PlayerScavengeMover : MonoBehaviour
 
     void OnDrawGizmos()
     {
+        Gizmos.color = Color.cyan;
+        Gizmos.DrawWireCube(mapCenter, new Vector3(mapSize.x, mapSize.y, 1f));
+
+        if (showObstacleGizmos && Application.isPlaying && astarMap != null)
+        {
+            float step = nodeRadius * 2f;
+            for (float x = mapCenter.x - mapSize.x / 2f + nodeRadius; x < mapCenter.x + mapSize.x / 2f; x += step)
+            {
+                for (float y = mapCenter.y - mapSize.y / 2f + nodeRadius; y < mapCenter.y + mapSize.y / 2f; y += step)
+                {
+                    Vector2 pos = new Vector2(x, y);
+                    Vector2Int gridPos = astarMap.WorldToGrid(pos);
+                    if (!astarMap.IsWalkable(gridPos.x, gridPos.y))
+                    {
+                        Gizmos.color = new Color(1f, 0f, 0f, 0.35f);
+                        Gizmos.DrawCube(pos, Vector3.one * (step * 0.85f));
+                    }
+                }
+            }
+        }
+
         if (currentPath != null && currentPath.Count > 0)
         {
             Gizmos.color = Color.green;

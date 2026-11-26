@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SupplyItemSO
   itemKey: k
   itemName: "\uB9E5\uAC00\uC774\uBC84\uCE7C"
-  icon: {fileID: -3337038689812066966, guid: eca5e2591abe575428aaa1b6f5a3ac96, type: 3}
+  icon: {fileID: 6764707825347140516, guid: 3a3b7d7a510b02e4dbb4e2ff4b945e01, type: 3}
