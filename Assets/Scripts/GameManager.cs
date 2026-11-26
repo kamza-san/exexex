@@ -43,6 +43,9 @@ public class GameManager : MonoBehaviour
         if (DivideManager.Instance != null)
             DivideManager.Instance.ResetAllCounters();
 
+        if (ExploreManager.Instance != null)
+            ExploreManager.Instance.ResetExplore();
+
         if (EventManager.Instance != null)
         {
             EventManager.Instance.ResetEventSystem();
@@ -108,23 +111,28 @@ public class GameManager : MonoBehaviour
         if (EventManager.Instance != null)
             EventManager.Instance.ResolveCurrentEvent(currentDay);
 
-        // (3) 오늘 물자 분배 적용 (먹은 사람은 즉시 회복, 안 먹은 사람은 +1일 여유로 신규 상태 발동)
+        // (3) 탐색 출발 및 귀환 처리
+        if (ExploreManager.Instance != null)
+            ExploreManager.Instance.ProcessDailyExplore();
+
+        // (4) 오늘 물자 분배 적용
         if (DivideManager.Instance != null)
             DivideManager.Instance.ApplyDivide();
 
-        // (4) 기존 상태 이상 일수 1일 차감 및 사망 판정
+        // (5) 기존 상태 이상 일수 1일 차감 및 사망 판정
         if (StateManager.Instance != null)
             StateManager.Instance.NextDay();
 
-        // (5) 날짜 1일 증가 및 UI 갱신
+        // (6) 날짜 1일 증가 및 UI 갱신
         currentDay++;
         UpdateDayUI();
 
-        // (6) 오늘의 이벤트 큐에서 이벤트 꺼내어 화면에 표시
+        // (7) 오늘의 이벤트 큐에서 이벤트 꺼내어 화면에 표시
         if (EventManager.Instance != null)
             EventManager.Instance.PrepareNextDayEvent(currentDay);
 
         book.SetActive(false);
+        OnReport();
     }
 
     private void UpdateDayUI()

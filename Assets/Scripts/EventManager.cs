@@ -30,14 +30,13 @@ public class EventManager : MonoBehaviour
     private HashSet<SurvivalEventSO> usedNormalEvents = new HashSet<SurvivalEventSO>();
 
     private SurvivalEventSO currentEvent;
-    private bool isUpdatingToggles = false; // 코드로 토글 끌 때 이벤트 중복 호출 방지
+    private bool isUpdatingToggles = false;
 
     void Awake()
     {
         if (Instance == null) Instance = this;
         else Destroy(gameObject);
 
-        // 각 Choice 토글에 배타적 선택(1개만 켜짐) 리스너 등록
         for (int i = 0; i < choiceSlots.Count; i++)
         {
             int index = i;
@@ -48,8 +47,14 @@ public class EventManager : MonoBehaviour
         }
     }
 
+    void Update()
+    {
+        // 치트나 외부 요인으로 아이템 보유 여부가 바뀌어도 즉시 UI 동기화
+        RefreshChoiceUI();
+    }
+
     // =========================================================
-    // 1. 토글 1개 선택 시 나머지 토글 자동 해제
+    // 1. 토글 1개 선택 시 나머지 토글 자동 해제 및 실시간 UI 갱신
     // =========================================================
     private void OnChoiceToggleChanged(int changedIndex, bool isOn)
     {
@@ -69,7 +74,36 @@ public class EventManager : MonoBehaviour
         }
     }
 
-    // 현재 켜져 있는 Choice 토글의 인덱스 반환 (전부 꺼져 있으면 -1 반환)
+    public void RefreshChoiceUI()
+    {
+        if (currentEvent == null || currentEvent.eventType != EventType.ItemChoice) return;
+
+        for (int i = 0; i < choiceSlots.Count; i++)
+        {
+            ChoiceSlotUI slot = choiceSlots[i];
+            if (slot.choiceToggle == null) continue;
+
+            if (i < currentEvent.itemChoices.Count)
+            {
+                ItemChoiceOption option = currentEvent.itemChoices[i];
+                bool hasItem = option.requiredItem != null &&
+                               StateManager.Instance != null &&
+                               StateManager.Instance.HasSupply(option.requiredItem.itemKey);
+
+                slot.choiceToggle.interactable = hasItem;
+                if (slot.removeObj != null)
+                    slot.removeObj.SetActive(!hasItem);
+
+                if (!hasItem && slot.choiceToggle.isOn)
+                {
+                    isUpdatingToggles = true;
+                    slot.choiceToggle.isOn = false;
+                    isUpdatingToggles = false;
+                }
+            }
+        }
+    }
+
     private int GetSelectedChoiceIndex()
     {
         for (int i = 0; i < choiceSlots.Count; i++)
@@ -105,7 +139,7 @@ public class EventManager : MonoBehaviour
             if (selectedIndex >= 0 && selectedIndex < currentEvent.itemChoices.Count)
                 selectedBranch = currentEvent.itemChoices[selectedIndex].branch;
             else
-                selectedBranch = currentEvent.noneChoiceBranch; // 아무 토글도 안 켜져 있으면 선택 안 함 처리
+                selectedBranch = currentEvent.noneChoiceBranch;
         }
 
         if (selectedBranch != null)
@@ -122,7 +156,7 @@ public class EventManager : MonoBehaviour
         if (outcome == null) return;
         var sm = StateManager.Instance;
 
-        // 결과 보고서 출력
+        // 1. 스토리 결과 보고서 먼저 출력
         if (ReportManager.Instance != null && !string.IsNullOrWhiteSpace(outcome.resultReportText))
         {
             ReportManager.Instance.AddReport(outcome.resultReportText);
@@ -130,20 +164,76 @@ public class EventManager : MonoBehaviour
 
         if (sm != null)
         {
-            // [기능 1] 물자 +- (물, 식량, 도구 SO)
-            if (outcome.waterDelta != 0) sm.ChangeWater(outcome.waterDelta);
-            if (outcome.foodDelta != 0) sm.ChangeFood(outcome.foodDelta);
+            List<string> resourceLogs = new List<string>();
 
-            if (outcome.targetItem != null && !string.IsNullOrWhiteSpace(outcome.targetItem.itemKey))
+            // [기능 1-1] 식수 증감 (실질적인 변화량만 기록)
+            if (outcome.waterDelta != 0)
             {
-                sm.SetSupply(outcome.targetItem.itemKey.Trim(), outcome.gainItem);
+                int beforeWater = sm.GetWater();
+                sm.ChangeWater(outcome.waterDelta);
+                int actualWaterDelta = sm.GetWater() - beforeWater; // 실제 변한 양 계산
+
+                if (actualWaterDelta != 0)
+                {
+                    resourceLogs.Add(actualWaterDelta > 0
+                        ? $"식수 +{actualWaterDelta}"
+                        : $"식수 {actualWaterDelta}");
+                }
+            }
+
+            // [기능 1-2] 식량 증감 (실질적인 변화량만 기록)
+            if (outcome.foodDelta != 0)
+            {
+                int beforeFood = sm.GetFood();
+                sm.ChangeFood(outcome.foodDelta);
+                int actualFoodDelta = sm.GetFood() - beforeFood; // 실제 변한 양 계산
+
+                if (actualFoodDelta != 0)
+                {
+                    resourceLogs.Add(actualFoodDelta > 0
+                        ? $"식량 +{actualFoodDelta}"
+                        : $"식량 {actualFoodDelta}");
+                }
+            }
+
+            // [기능 1-3] 아이템 증감 (실제로 보유 상태가 바뀐 경우에만 기록)
+            if (outcome.itemChanges != null)
+            {
+                foreach (var change in outcome.itemChanges)
+                {
+                    if (change != null && change.item != null && !string.IsNullOrWhiteSpace(change.item.itemKey))
+                    {
+                        string key = change.item.itemKey.Trim();
+                        bool hadItem = sm.HasSupply(key);
+
+                        sm.SetSupply(key, change.gain);
+
+                        // 실제로 없던 걸 얻었거나(false -> true), 있던 걸 잃었을 때만(true -> false) 로그 추가
+                        if (hadItem != change.gain)
+                        {
+                            string displayName = !string.IsNullOrWhiteSpace(change.item.itemName)
+                                ? change.item.itemName
+                                : key;
+
+                            resourceLogs.Add(change.gain
+                                ? $"{displayName} 획득"
+                                : $"{displayName} 손실");
+                        }
+                    }
+                }
+            }
+
+            // 실질적으로 변동된 물자가 하나라도 있으면 한 줄로 출력
+            if (ReportManager.Instance != null && resourceLogs.Count > 0)
+            {
+                ReportManager.Instance.AddReport($"[{string.Join(", ", resourceLogs)}]");
             }
 
             // [기능 2] 상태 +- (1~4명 랜덤 추첨 후 추가 / 제거 / 즉사)
             ApplyStateChange(sm, outcome.stateChange);
         }
 
-        // [기능 3] 이벤트 큐에 새로운 이벤트 반입 (n일 뒤 발동, 우선순위는 nextEvent 에셋의 priority 자동 사용)
+        // [기능 3] 이벤트 큐에 새로운 이벤트 반입
         if (outcome.nextEvent != null)
         {
             int targetDay = currentDay + Mathf.Max(1, outcome.delayDays);
@@ -170,7 +260,6 @@ public class EventManager : MonoBehaviour
 
         if (alive.Count == 0) return;
 
-        // 생존자 리스트를 무작위로 섞기 (Fisher-Yates Shuffle)
         for (int i = alive.Count - 1; i > 0; i--)
         {
             int randIndex = Random.Range(0, i + 1);
@@ -179,7 +268,6 @@ public class EventManager : MonoBehaviour
             alive[randIndex] = temp;
         }
 
-        // 요청한 인원수(1~4)와 현재 생존자 수 중 더 작은 값만큼만 뽑아서 중복 없이 적용
         int actualCount = Mathf.Min(data.targetCount, alive.Count);
 
         for (int i = 0; i < actualCount; i++)
@@ -206,10 +294,6 @@ public class EventManager : MonoBehaviour
     // =========================================================
     // 3. 외부 스크립트용 특수 이벤트 반입 & 큐 처리
     // =========================================================
-    /// <summary>
-    /// 외부 조건 스크립트에서 특수 이벤트를 우선순위 큐에 직접 반입할 때 호출합니다.
-    /// (우선순위는 specialEvent 에셋 자체에 설정된 priority를 따릅니다.)
-    /// </summary>
     public void EnqueueSpecialEvent(SurvivalEventSO specialEvent, int triggerDay)
     {
         ScheduleEvent(specialEvent, triggerDay);
@@ -217,13 +301,11 @@ public class EventManager : MonoBehaviour
 
     public void PrepareNextDayEvent(int currentDay)
     {
-        // 큐가 비어있거나 오늘 발동할 예약 이벤트가 없으면 일반/기본 이벤트 보충
         if (eventQueue.IsEmpty || eventQueue.Peek().triggerDay > currentDay)
         {
             EnqueueFallbackEvent(currentDay);
         }
 
-        // 우선순위 큐에서 오늘 꺼낼 이벤트 추출
         if (!eventQueue.IsEmpty && eventQueue.Peek().triggerDay <= currentDay)
         {
             ScheduledEvent next = eventQueue.Dequeue();
@@ -269,21 +351,18 @@ public class EventManager : MonoBehaviour
         if (storyTextUI != null)
             storyTextUI.text = data.storyText;
 
-        // Yes/No 토글 초기화
         if (yesToggle != null)
         {
             yesToggle.isOn = false;
             yesToggle.gameObject.SetActive(data.eventType == EventType.YesOrNo);
         }
 
-        // Choice1 ~ Choice4 토글 및 Remove 오브젝트 세팅
         isUpdatingToggles = true;
         for (int i = 0; i < choiceSlots.Count; i++)
         {
             ChoiceSlotUI slot = choiceSlots[i];
             if (slot.choiceToggle == null) continue;
 
-            // 초기화: 모든 토글 체크 해제
             slot.choiceToggle.isOn = false;
 
             if (data.eventType == EventType.ItemChoice && i < data.itemChoices.Count)
@@ -296,11 +375,9 @@ public class EventManager : MonoBehaviour
                     if (slot.itemIcon != null)
                         slot.itemIcon.sprite = option.requiredItem.icon;
 
-                    // 아이템 보유 여부 확인
                     bool hasItem = StateManager.Instance != null &&
                                    StateManager.Instance.HasSupply(option.requiredItem.itemKey);
 
-                    // 보유 시 선택 가능 + Remove 숨김 / 미보유 시 선택 불가 + Remove 활성화
                     slot.choiceToggle.interactable = hasItem;
                     if (slot.removeObj != null)
                         slot.removeObj.SetActive(!hasItem);

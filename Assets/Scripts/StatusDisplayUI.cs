@@ -105,7 +105,7 @@ public class StatusDisplayUI : MonoBehaviour
                 List<string> stateLines = new List<string>();
                 foreach (state s in states)
                 {
-                    stateLines.Add($"{s.stat}({s.timeleft})");
+                    stateLines.Add($"{s.stat}");
                 }
                 stateTxt.text = string.Join("\n", stateLines);
             }

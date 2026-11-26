@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18076c6862423794d9d57d8c071d535c, type: 3}
+  m_Name: normal2
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalEventSO
+  priority: 10
+  eventType: 0
+  storyText: 'testevent '
+  yesBranch:
+    outcomes:
+    - weight: 100
+      resultReportText: yes
+      waterDelta: -99
+      foodDelta: -99
+      itemChanges: []
+      stateChange:
+        action: 0
+        targetState: 0
+        targetCount: 1
+      nextEvent: {fileID: 0}
+      delayDays: 0
+      triggerEnding: 0
+      endingID: 
+  noBranch:
+    outcomes:
+    - weight: 100
+      resultReportText: no
+      waterDelta: -99
+      foodDelta: -99
+      itemChanges: []
+      stateChange:
+        action: 0
+        targetState: 0
+        targetCount: 0
+      nextEvent: {fileID: 0}
+      delayDays: 0
+      triggerEnding: 0
+      endingID: 
+  itemChoices: []
+  noneChoiceBranch:
+    outcomes: []

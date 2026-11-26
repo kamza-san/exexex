@@ -19,9 +19,22 @@ public enum StateActionType
 public class StateChangeData
 {
     public StateActionType action = StateActionType.None;
+    
+    [Tooltip("Add 또는 Remove일 때 적용할 상태 (Kill일 때는 무시됨)")]
     public st targetState;
+
+    [Tooltip("적용할 인원수 (1~4명 중 생존자 수만큼 중복 없이 랜덤 추첨)")]
     [Range(1, 4)]
     public int targetCount = 1;
+}
+
+[System.Serializable]
+public class ItemChangeData
+{
+    public SupplyItemSO item;
+    
+    [Tooltip("체크(✔) = 아이템 획득, 해제(☐) = 아이템 손실")]
+    public bool gain = true;
 }
 
 [System.Serializable]
@@ -37,15 +50,14 @@ public class EventOutcome
     [Header("1. 물자 +- (획득 / 손실)")]
     public int waterDelta;
     public int foodDelta;
-    public SupplyItemSO targetItem;
-    public bool gainItem = true;
+    public List<ItemChangeData> itemChanges = new List<ItemChangeData>();
 
     [Header("2. 상태 +- (추가 / 제거 / 즉사)")]
     public StateChangeData stateChange;
 
     [Header("3. 우선순위 큐에 새로운 이벤트 반입")]
-    public SurvivalEventSO nextEvent; // 반입할 후속 이벤트 (우선순위는 nextEvent 에셋의 priority를 자동 사용)
-    public int delayDays = 1;         // n일 뒤에 반입
+    public SurvivalEventSO nextEvent;
+    public int delayDays = 1;
 
     [Header("4. 엔딩 보기")]
     public bool triggerEnding;
