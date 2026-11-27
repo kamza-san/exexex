@@ -27,18 +27,15 @@ public class StateManager : MonoBehaviour
 {
     public static StateManager Instance { get; private set; }
 
-    void Awake()
-    {
-        if (Instance == null) Instance = this;
-        else Destroy(gameObject);
-    }
-    
-    private List<state> ethan = new List<state>();
-    private List<state> oliver = new List<state>();
-    private List<state> emma = new List<state>();
-    private List<state> elena = new List<state>();
+    // =========================================================
+    // [핵심] static 데이터: 씬이 바뀌어 오브젝트가 파괴되어도 값은 그대로 유지됨
+    // =========================================================
+    private static List<state> ethan = new List<state>();
+    private static List<state> oliver = new List<state>();
+    private static List<state> emma = new List<state>();
+    private static List<state> elena = new List<state>();
 
-    private Dictionary<string, bool> isDead = new Dictionary<string, bool>()
+    private static Dictionary<string, bool> isDead = new Dictionary<string, bool>()
     {
         { "ethan", false },
         { "oliver", false },
@@ -46,16 +43,23 @@ public class StateManager : MonoBehaviour
         { "elena", false }
     };
 
-    private Dictionary<string, bool> supplies = new Dictionary<string, bool>()
+    private static Dictionary<string, bool> supplies = new Dictionary<string, bool>()
     {
         { "k", false }, { "h", false }, { "t", false }, { "c", false }, { "u", false },
         { "a", false }, { "s", false }, { "r", false }, { "d", false }, { "m", false },
         { "f", false }, { "g", false }, { "p", false }, { "l", false }, { "b", false }
     };
 
-    private int water;
-    private int food;
+    private static int water;
+    private static int food;
     private readonly string[] charNames = { "ethan", "oliver", "emma", "elena" };
+
+    void Awake()
+    {
+        // 씬마다 각자의 StateManager가 자연스럽게 Instance가 됨 (DontDestroyOnLoad 불필요)
+        if (Instance == null) Instance = this;
+        else Destroy(gameObject);
+    }
 
     public List<state> ReturnState(string name)
     {
@@ -92,16 +96,14 @@ public class StateManager : MonoBehaviour
             if (charStates[i].timeleft <= 0)
             {
                 st expiredStat = charStates[i].stat;
-                charStates.RemoveAt(i); // 만료된 상태 제거
+                charStates.RemoveAt(i);
 
                 switch (expiredStat)
                 {
                     case st.Hurt:
-                        // 부상: 2~3일 후 자연 치유 완료
                         break;
 
                     case st.SevereHurt:
-                        // 중상: 50% 확률 사망, 50% 확률 부상(2~3일)으로 호전
                         if (UnityEngine.Random.value < 0.5f)
                         {
                             SetDead(charName, true);
@@ -115,7 +117,6 @@ public class StateManager : MonoBehaviour
 
                     case st.Thirsty:
                     case st.Hunger:
-                        // 탈수(1~2일), 허기(2~3일) 만료 시 사망
                         SetDead(charName, true);
                         return;
                 }
@@ -126,35 +127,29 @@ public class StateManager : MonoBehaviour
     // ==========================================
     // 2. 상태 추가 (자동 일수 할당 + 덮어쓰기 방지)
     // ==========================================
-    
-    // 일수를 직접 지정하지 않고 상태만 넘기면 규칙에 맞는 랜덤 일수를 자동 할당
     public void AddState(string charName, st targetStat)
     {
         int autoDuration = GetDefaultDuration(targetStat);
         AddState(charName, targetStat, autoDuration);
     }
 
-    // 일수를 직접 지정하고 싶을 때 사용하는 오버로딩 메서드
     public void AddState(string charName, st targetStat, int duration)
     {
         string key = charName.ToLower();
         if (IsDead(key)) return;
 
-        // [예외 규칙] 부상(Hurt) 상태에서 부상(Hurt)을 또 입으면 중상(SevereHurt)으로 승급
         if (targetStat == st.Hurt && HasState(key, st.Hurt))
         {
             RemoveState(key, st.Hurt);
-            AddState(key, st.SevereHurt); // 1~3일 자동 할당
+            AddState(key, st.SevereHurt);
             return;
         }
 
-        // [예외 규칙] 이미 중상(SevereHurt)인데 부상(Hurt)이 들어오면 무시
         if (targetStat == st.Hurt && HasState(key, st.SevereHurt))
         {
             return;
         }
 
-        // [핵심] 이미 동일한 상태가 존재하면 덮어쓰지 않고 그대로 유지
         if (HasState(key, targetStat))
         {
             return;
@@ -163,15 +158,14 @@ public class StateManager : MonoBehaviour
         ReturnState(key).Add(new state(targetStat, duration));
     }
 
-    // 상태별 기본 랜덤 일수 계산
     private int GetDefaultDuration(st targetStat)
     {
         switch (targetStat)
         {
-            case st.Thirsty:    return UnityEngine.Random.Range(2, 4); // 2~3일 -> 당일 차감 후 다음 날 1~2일 표시
-            case st.Hunger:     return UnityEngine.Random.Range(2, 4); // 2~3일 -> 당일 차감 후 다음 날 1~2일 표시
-            case st.Hurt:       return UnityEngine.Random.Range(3, 5); // 3~4일 -> 당일 차감 후 다음 날 2~3일 표시
-            case st.SevereHurt: return UnityEngine.Random.Range(2, 5); // 2~4일 -> 당일 차감 후 다음 날 1~3일 표시
+            case st.Thirsty:    return UnityEngine.Random.Range(1, 2);
+            case st.Hunger:     return UnityEngine.Random.Range(2, 4);
+            case st.Hurt:       return UnityEngine.Random.Range(3, 5);
+            case st.SevereHurt: return UnityEngine.Random.Range(2, 5);
             default:            return 1;
         }
     }
@@ -228,5 +222,28 @@ public class StateManager : MonoBehaviour
                 return false;
         }
         return true;
+    }
+
+    // ==========================================
+    // 4. 새 게임 시작 시 정적 데이터 전체 초기화용
+    // ==========================================
+    public static void ResetAllData()
+    {
+        ethan.Clear();
+        oliver.Clear();
+        emma.Clear();
+        elena.Clear();
+
+        isDead["ethan"] = false;
+        isDead["oliver"] = false;
+        isDead["emma"] = false;
+        isDead["elena"] = false;
+
+        var keys = new List<string>(supplies.Keys);
+        foreach (string k in keys)
+            supplies[k] = false;
+
+        water = 0;
+        food = 0;
     }
 }

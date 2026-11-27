@@ -1,0 +1,90 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18076c6862423794d9d57d8c071d535c, type: 3}
+  m_Name: endA3-2
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalEventSO
+  priority: 1
+  eventType: 1
+  storyText: "\uC8FD\uB294\uC904 \uC54C\uC558\uB2E4, \uC774\uC0C8\uB07C\\n\uC6B0\uB9AC\uC758
+    \uBE44\uD589\uCCE5\uC18C\uB144 \uD5EC\uAE30\uAC00 \uB2E4\uC2DC \uB3CC\uC544\uC654\uB2E4!\\n\uBE68\uB9AC
+    \uC6B0\uB9AC\uB97C \uC54C\uB9AC\uC790"
+  yesBranch:
+    outcomes: []
+  noBranch:
+    outcomes: []
+  itemChoices:
+  - requiredItem: {fileID: 11400000, guid: 657e4b6b3abb6564c940b2d1095bb7d0, type: 2}
+    branch:
+      outcomes:
+      - weight: 100
+        resultReportText: "\uC5D4\uB529A"
+        waterDelta: 0
+        foodDelta: 0
+        itemChanges: []
+        stateChange:
+          action: 0
+          targetState: 0
+          targetCount: 0
+        nextEvent: {fileID: 0}
+        delayDays: 0
+        triggerEnding: 1
+        endingID: EndingA
+  noneChoiceBranch:
+    outcomes:
+    - weight: 34
+      resultReportText: "\uD5EC\uAE30\uB294 \uB204\uAD6C\uC778\uAC00?\\n\uB9F9\uC778\uC5D0\uAC8C,
+        \uADF8\uB294 \uB208\uC774\uB2E4\\n\uBC30\uACE0\uD508 \uC790\uC5D0\uAC8C,
+        \uADF8\uB294 \uC694\uB9AC\uC0AC\uC774\uB2E4\\n\uBAA9\uB9C8\uB978 \uC790\uC5D0\uAC8C,
+        \uADF8\uB294 \uBB3C\uC774\uB2E4"
+      waterDelta: 0
+      foodDelta: 0
+      itemChanges: []
+      stateChange:
+        action: 0
+        targetState: 0
+        targetCount: 0
+      nextEvent: {fileID: 11400000, guid: db3d35567861f3241b62d7b01cfb2035, type: 2}
+      delayDays: 3
+      triggerEnding: 0
+      endingID: 
+    - weight: 33
+      resultReportText: "\uD5EC\uAE30\uB294 \uB204\uAD6C\uC778\uAC00?\\n\uB9F9\uC778\uC5D0\uAC8C,
+        \uADF8\uB294 \uB208\uC774\uB2E4\\n\uBC30\uACE0\uD508 \uC790\uC5D0\uAC8C,
+        \uADF8\uB294 \uC694\uB9AC\uC0AC\uC774\uB2E4\\n\uBAA9\uB9C8\uB978 \uC790\uC5D0\uAC8C,
+        \uADF8\uB294 \uBB3C\uC774\uB2E4"
+      waterDelta: 0
+      foodDelta: 0
+      itemChanges: []
+      stateChange:
+        action: 0
+        targetState: 0
+        targetCount: 0
+      nextEvent: {fileID: 11400000}
+      delayDays: 3
+      triggerEnding: 0
+      endingID: 
+    - weight: 33
+      resultReportText: "\uD5EC\uAE30\uB294 \uB204\uAD6C\uC778\uAC00?\\n\uB9F9\uC778\uC5D0\uAC8C,
+        \uADF8\uB294 \uB208\uC774\uB2E4\\n\uBC30\uACE0\uD508 \uC790\uC5D0\uAC8C,
+        \uADF8\uB294 \uC694\uB9AC\uC0AC\uC774\uB2E4\\n\uBAA9\uB9C8\uB978 \uC790\uC5D0\uAC8C,
+        \uADF8\uB294 \uBB3C\uC774\uB2E4"
+      waterDelta: 0
+      foodDelta: 0
+      itemChanges: []
+      stateChange:
+        action: 0
+        targetState: 0
+        targetCount: 0
+      nextEvent: {fileID: 11400000, guid: 4d3cdd0478b899b42bfe90aee770febe, type: 2}
+      delayDays: 3
+      triggerEnding: 0
+      endingID: 

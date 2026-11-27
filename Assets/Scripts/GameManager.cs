@@ -49,6 +49,11 @@ public class GameManager : MonoBehaviour
         if (EventManager.Instance != null)
         {
             EventManager.Instance.ResetEventSystem();
+
+            // [추가] 이벤트 시스템 리셋 직후 루트 A(7~10일차) 예약
+            if (EndingController.Instance != null)
+                EndingController.Instance.ScheduleTimedEvent();
+
             EventManager.Instance.PrepareNextDayEvent(currentDay);
         }
     }
@@ -90,7 +95,7 @@ public class GameManager : MonoBehaviour
 
     void Update()
     {
-        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
+        if (Keyboard.current != null && Keyboard.current.equalsKey.wasPressedThisFrame)
         {
             if (ch != null) ch.SetActive(!ch.activeSelf);
         }
@@ -119,9 +124,12 @@ public class GameManager : MonoBehaviour
         if (ReportManager.Instance != null)
             ReportManager.Instance.ClearReport();
 
-        // (2) 어제 이벤트 결과 확정
+        // (2) 어제 이벤트 결과 확정 (엔딩 발동 시 즉시 씬 전환 후 중단)
         if (EventManager.Instance != null)
-            EventManager.Instance.ResolveCurrentEvent(currentDay);
+        {
+            if (EventManager.Instance.ResolveCurrentEvent(currentDay))
+                return;
+        }
 
         // (3) 탐색 출발 및 귀환 처리
         if (ExploreManager.Instance != null)
@@ -143,6 +151,10 @@ public class GameManager : MonoBehaviour
                 return;
             }
         }
+
+        // 모든 물자 + (식수+식량 >= 20) 조건 달성 시 루트 C 이벤트 반입
+        if (EndingController.Instance != null)
+            EndingController.Instance.CheckHoardCondition();
 
         // (6) 날짜 1일 증가 및 UI 갱신
         currentDay++;

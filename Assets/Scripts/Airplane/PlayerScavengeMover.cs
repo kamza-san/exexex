@@ -25,6 +25,7 @@ public class PlayerScavengeMover : MonoBehaviour
 
     private List<Vector2> currentPath = new List<Vector2>();
     private int targetIndex = 0;
+    private GameObject currentMarker; // [추가] 현재 활성화된 클릭 마커 참조
 
     void Awake()
     {
@@ -100,7 +101,10 @@ public class PlayerScavengeMover : MonoBehaviour
 
             if (spawnEffect && clickMarkerPrefab != null)
             {
-                Instantiate(clickMarkerPrefab, destination, Quaternion.identity);
+                ClearClickMarker(); // 기존 마커가 남아있다면 먼저 제거
+                // 실제 이동하게 될 최종 보정 위치(또는 클릭한 destination)에 마커 생성
+                Vector2 markerPos = currentPath[currentPath.Count - 1];
+                currentMarker = Instantiate(clickMarkerPrefab, markerPos, Quaternion.identity);
             }
         }
     }
@@ -125,6 +129,7 @@ public class PlayerScavengeMover : MonoBehaviour
             if (targetIndex >= currentPath.Count)
             {
                 currentPath.Clear();
+                ClearClickMarker(); // 목적지 도착 시 마커 제거
             }
             return;
         }
@@ -145,6 +150,16 @@ public class PlayerScavengeMover : MonoBehaviour
         currentPath.Clear();
         targetIndex = 0;
         rb.linearVelocity = Vector2.zero;
+        ClearClickMarker(); // 강제 정지 시 마커 제거
+    }
+
+    private void ClearClickMarker()
+    {
+        if (currentMarker != null)
+        {
+            Destroy(currentMarker);
+            currentMarker = null;
+        }
     }
 
     void OnDrawGizmos()

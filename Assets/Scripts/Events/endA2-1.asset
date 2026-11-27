@@ -1,0 +1,116 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18076c6862423794d9d57d8c071d535c, type: 3}
+  m_Name: endA2-1
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalEventSO
+  priority: 1
+  eventType: 1
+  storyText: "\uC57C\uC0DD\uC758 \uD5EC\uAE30\uAC00 \uB098\uD0C0\uB0AC\uB2E4!\\n\uC774\uAC83\uC740
+    \uC2E0\uC758 \uC740\uD61C\uAC00 \uD2C0\uB9BC\uC5C6\uB2E4.\\n\uC800\uBC88\uCC98\uB7FC
+    \uC18C\uB9AC\uC9C0\uB974\uB294 \uBBF8\uB828\uD55C \uC9D3\uC740 \uD558\uC9C0\uB9D0\uC790"
+  yesBranch:
+    outcomes: []
+  noBranch:
+    outcomes: []
+  itemChoices:
+  - requiredItem: {fileID: 11400000, guid: cc46e86869ae74244a208d34d00318e8, type: 2}
+    branch:
+      outcomes:
+      - weight: 34
+        resultReportText: "\uAC00\uB78F! \uD558\uBAA8\uB2C8\uCE74!\\n\uD558\uC9C0\uB9CC
+          \uD6A8\uACFC\uB294 \uBBF8\uBBF8\uD588\uB2E4...\\n\uB2E4\uC74C\uC744 \uAE30\uC57D\uD558\uC790..."
+        waterDelta: 0
+        foodDelta: 0
+        itemChanges: []
+        stateChange:
+          action: 0
+          targetState: 0
+          targetCount: 0
+        nextEvent: {fileID: 11400000, guid: db3d35567861f3241b62d7b01cfb2035, type: 2}
+        delayDays: 3
+        triggerEnding: 0
+        endingID: 
+      - weight: 33
+        resultReportText: "\uAC00\uB78F! \uD558\uBAA8\uB2C8\uCE74!\\n\uD558\uC9C0\uB9CC
+          \uD6A8\uACFC\uB294 \uBBF8\uBBF8\uD588\uB2E4...\\n\uB2E4\uC74C\uC744 \uAE30\uC57D\uD558\uC790..."
+        waterDelta: 0
+        foodDelta: 0
+        itemChanges: []
+        stateChange:
+          action: 0
+          targetState: 0
+          targetCount: 0
+        nextEvent: {fileID: 11400000, guid: 8098ce4107b289f4bb28f64d46c09701, type: 2}
+        delayDays: 3
+        triggerEnding: 0
+        endingID: 
+      - weight: 33
+        resultReportText: "\uAC00\uB78F! \uD558\uBAA8\uB2C8\uCE74!\\n\uD558\uC9C0\uB9CC
+          \uD6A8\uACFC\uB294 \uBBF8\uBBF8\uD588\uB2E4...\\n\uB2E4\uC74C\uC744 \uAE30\uC57D\uD558\uC790..."
+        waterDelta: 0
+        foodDelta: 0
+        itemChanges: []
+        stateChange:
+          action: 0
+          targetState: 0
+          targetCount: 0
+        nextEvent: {fileID: 11400000, guid: 4d3cdd0478b899b42bfe90aee770febe, type: 2}
+        delayDays: 3
+        triggerEnding: 0
+        endingID: 
+  noneChoiceBranch:
+    outcomes:
+    - weight: 34
+      resultReportText: "\uD5EC\uAE30\uB97C \uB5A0\uB098\uBCF4\uB0C8\uB2E4...\\n\uD5EC\uAE30,
+        \uB098\uC758 \uBE5B\\n\uD5EC\uAE30, \uB098\uC758 \uC5B4\uB460\\n\uD5EC\uAE30,
+        \uB098\uC758 \uC0B6"
+      waterDelta: 0
+      foodDelta: 0
+      itemChanges: []
+      stateChange:
+        action: 0
+        targetState: 0
+        targetCount: 0
+      nextEvent: {fileID: 11400000}
+      delayDays: 3
+      triggerEnding: 0
+      endingID: 
+    - weight: 33
+      resultReportText: "\uD5EC\uAE30\uB97C \uB5A0\uB098\uBCF4\uB0C8\uB2E4...\\n\uD5EC\uAE30,
+        \uB098\uC758 \uBE5B\\n\uD5EC\uAE30, \uB098\uC758 \uC5B4\uB460\\n\uD5EC\uAE30,
+        \uB098\uC758 \uC0B6"
+      waterDelta: 0
+      foodDelta: 0
+      itemChanges: []
+      stateChange:
+        action: 0
+        targetState: 0
+        targetCount: 0
+      nextEvent: {fileID: 11400000, guid: 6e885ce7afe9fd442a3765d81f3664bd, type: 2}
+      delayDays: 3
+      triggerEnding: 0
+      endingID: 
+    - weight: 33
+      resultReportText: "\uD5EC\uAE30\uB97C \uB5A0\uB098\uBCF4\uB0C8\uB2E4...\\n\uD5EC\uAE30,
+        \uB098\uC758 \uBE5B\\n\uD5EC\uAE30, \uB098\uC758 \uC5B4\uB460\\n\uD5EC\uAE30,
+        \uB098\uC758 \uC0B6"
+      waterDelta: 0
+      foodDelta: 0
+      itemChanges: []
+      stateChange:
+        action: 0
+        targetState: 0
+        targetCount: 0
+      nextEvent: {fileID: 11400000, guid: 6e885ce7afe9fd442a3765d81f3664bd, type: 2}
+      delayDays: 3
+      triggerEnding: 0
+      endingID: 

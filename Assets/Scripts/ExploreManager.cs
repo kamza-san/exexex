@@ -17,8 +17,9 @@ public class ExploreManager : MonoBehaviour
     public List<SupplyItemSO> allSupplyItems = new List<SupplyItemSO>();
 
     private bool isExploring = false;
+    private bool isExploreSuccess = true; // 출발 시 미리 결정되는 성공/실패 여부
     private int remainingDays = 0;
-    private int totalExploreDays = 0; // 보상 비례 계산용 총 탐색 일수 (2~6일)
+    private int totalExploreDays = 0;     // 성공/실패 무관하게 2~6일
 
     void Awake()
     {
@@ -31,9 +32,6 @@ public class ExploreManager : MonoBehaviour
         RefreshExploreUI();
     }
 
-    /// <summary>
-    /// 현재 탐색 여부 및 물/식량 보유량에 따라 토글과 경고 텍스트 실시간 갱신
-    /// </summary>
     public void RefreshExploreUI()
     {
         var sm = StateManager.Instance;
@@ -41,7 +39,6 @@ public class ExploreManager : MonoBehaviour
 
         if (isExploring)
         {
-            // 1. 이미 탐색 중일 때
             if (exploringTextObj != null) exploringTextObj.SetActive(true);
             if (lackSupplyTextObj != null) lackSupplyTextObj.SetActive(false);
 
@@ -53,7 +50,6 @@ public class ExploreManager : MonoBehaviour
         }
         else
         {
-            // 2. 탐색 대기 중일 때 (물 1개, 식량 1개 이상 필요)
             if (exploringTextObj != null) exploringTextObj.SetActive(false);
 
             bool hasEnoughSupplies = (sm.GetWater() >= 1 && sm.GetFood() >= 1);
@@ -72,9 +68,6 @@ public class ExploreManager : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// 하루가 지날 때 호출 (GameManager.NextDay에서 실행)
-    /// </summary>
     public void ProcessDailyExplore()
     {
         var sm = StateManager.Instance;
@@ -87,7 +80,14 @@ public class ExploreManager : MonoBehaviour
 
             if (remainingDays <= 0)
             {
-                CompleteExplore(sm);
+                if (isExploreSuccess)
+                {
+                    CompleteExplore(sm);
+                }
+                else
+                {
+                    FailExplore(sm);
+                }
             }
             return;
         }
@@ -100,7 +100,13 @@ public class ExploreManager : MonoBehaviour
                 sm.ChangeWater(-1);
                 sm.ChangeFood(-1);
 
-                totalExploreDays = Random.Range(2, 7); // 2 ~ 6일 랜덤
+                // 출발 시점에 일차별 확률로 성공/실패 결정
+                int currentDay = (GameManager.Instance != null) ? GameManager.Instance.currentDay : 1;
+                float successChance = GetExploreSuccessChance(currentDay);
+                isExploreSuccess = (Random.value < successChance);
+
+                // 성공/실패 동일하게 2 ~ 6일 소요
+                totalExploreDays = Random.Range(2, 7);
                 remainingDays = totalExploreDays;
                 isExploring = true;
 
@@ -115,15 +121,23 @@ public class ExploreManager : MonoBehaviour
     }
 
     /// <summary>
-    /// 탐색 완료 및 일수(2~6일) 비례 보상 지급
+    /// 일차별 탐색 성공 확률 반환 (13일 이하 100%, 25일 이상 50%, 나머지 75%)
+    /// </summary>
+    private float GetExploreSuccessChance(int currentDay)
+    {
+        if (currentDay <= 13) return 1.0f;
+        if (currentDay >= 25) return 0.5f;
+        return 0.75f;
+    }
+
+    /// <summary>
+    /// 탐색 성공 완료 및 일수(2~6일) 비례 보상 지급
     /// </summary>
     private void CompleteExplore(StateManager sm)
     {
         isExploring = false;
         List<string> rewardLogs = new List<string>();
 
-        // 1. 식수 & 식량 보상 (탐색 일수 + 랜덤(-1, 0, 1, 2))
-        // Random.Range(-1, 3)은 -1, 0, 1, 2 중 하나를 반환
         int waterGain = Mathf.Max(1, totalExploreDays + Random.Range(-1, 3));
         int foodGain = Mathf.Max(1, totalExploreDays + Random.Range(-1, 3));
 
@@ -133,7 +147,6 @@ public class ExploreManager : MonoBehaviour
         sm.ChangeFood(foodGain);
         rewardLogs.Add($"식량 +{foodGain}");
 
-        // 2. 미보유 도구(Item) 보상 (기존보다 +1개씩 상향: 2~3일 1~2개, 4~6일 2~3개)
         List<SupplyItemSO> unownedItems = new List<SupplyItemSO>();
         foreach (var item in allSupplyItems)
         {
@@ -146,7 +159,6 @@ public class ExploreManager : MonoBehaviour
 
         if (unownedItems.Count > 0)
         {
-            // 2~3일: 1~2개 확정 획득 / 4~6일: 2~3개 확정 획득
             int itemDropCount = (totalExploreDays >= 4)
                 ? Random.Range(2, 4)
                 : Random.Range(1, 3);
@@ -178,11 +190,53 @@ public class ExploreManager : MonoBehaviour
 
         totalExploreDays = 0;
         remainingDays = 0;
+        EndingController.Instance?.OnExploreProgressed();
+    }
+
+    /// <summary>
+    /// 2~6일 뒤 탐색 실패 복귀 처리 (4~6일 실패 시 식수 +1 or 식량 +1 지급)
+    /// </summary>
+    private void FailExplore(StateManager sm)
+    {
+        isExploring = false;
+
+        if (totalExploreDays >= 4)
+        {
+            bool giveWater = (Random.value < 0.5f);
+            string rewardLog;
+
+            if (giveWater)
+            {
+                sm.ChangeWater(1);
+                rewardLog = "식수 +1";
+            }
+            else
+            {
+                sm.ChangeFood(1);
+                rewardLog = "식량 +1";
+            }
+
+            if (ReportManager.Instance != null)
+            {
+                ReportManager.Instance.AddReport($"{totalExploreDays}일간의 탐색에 실패했지만, 돌아오는 길에 약간의 물자를 주웠습니다.\n[{rewardLog}]");
+            }
+        }
+        else
+        {
+            if (ReportManager.Instance != null)
+            {
+                ReportManager.Instance.AddReport($"{totalExploreDays}일간의 탐색에 실패해 빈손으로 돌아왔습니다.");
+            }
+        }
+
+        totalExploreDays = 0;
+        remainingDays = 0;
     }
 
     public void ResetExplore()
     {
         isExploring = false;
+        isExploreSuccess = true;
         remainingDays = 0;
         totalExploreDays = 0;
         if (exToggle != null) exToggle.isOn = false;

@@ -59,8 +59,8 @@ public class DivideManager : MonoBehaviour
 
     private void RollNewLimits(CharacterDivideUI ui)
     {
-        ui.currentHungerLimit = Random.Range(5, 9);   // 5 ~ 8일
-        ui.currentThirstyLimit = Random.Range(4, 8);  // 4 ~ 7일
+        ui.currentHungerLimit = Random.Range(100,101);   // 5 ~ 8일
+        ui.currentThirstyLimit = Random.Range(100,101);  // 4 ~ 7일
     }
 
     // =========================================================
@@ -183,7 +183,7 @@ public class DivideManager : MonoBehaviour
                 ui.daysWithoutFood++;
                 if (ui.daysWithoutFood >= ui.currentHungerLimit)
                 {
-                    sm.AddState(ui.charName, st.Hunger); // 허기 발동 (2~3일 뒤 사망)
+                    sm.AddState(ui.charName, st.Hunger); // 허기 발동 (1~2일 뒤 사망)
                 }
             }
 

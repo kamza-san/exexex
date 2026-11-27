@@ -82,6 +82,7 @@ public class SceneFadeManager : MonoBehaviour
     // =========================================================
     public void LoadSceneWithFade(string sceneName)
     {
+        if(sceneName == "AirplaneScene") StateManager.ResetAllData();
         if (isTransitioning) return;
         StartCoroutine(FadeOutAndLoadSceneCoroutine(sceneName));
     }
@@ -128,5 +129,16 @@ public class SceneFadeManager : MonoBehaviour
         Color c = fadePanel.color;
         c.a = alpha;
         fadePanel.color = c;
+    }
+
+    public void QuitGame()
+    {
+        Debug.Log("[게임 종료] 종료 버튼 클릭됨");
+
+        #if UNITY_EDITOR
+                UnityEditor.EditorApplication.isPlaying = false;
+        #else
+                Application.Quit();
+        #endif
     }
 }

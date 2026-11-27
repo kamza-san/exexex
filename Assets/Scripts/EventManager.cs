@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 using TMPro;
 
 public class EventManager : MonoBehaviour
@@ -135,9 +136,9 @@ public class EventManager : MonoBehaviour
     // =========================================================
     // 2. 플레이어 선택 결과 확정 (GameManager.NextDay에서 호출)
     // =========================================================
-    public void ResolveCurrentEvent(int currentDay)
+    public bool ResolveCurrentEvent(int currentDay)
     {
-        if (currentEvent == null) return;
+        if (currentEvent == null) return false;
 
         ChoiceBranch selectedBranch = null;
 
@@ -156,13 +157,17 @@ public class EventManager : MonoBehaviour
                 selectedBranch = currentEvent.noneChoiceBranch;
         }
 
+        bool isEndingTriggered = false;
+
         if (selectedBranch != null)
         {
             EventOutcome finalOutcome = selectedBranch.RollOutcome();
             ApplyOutcome(finalOutcome, currentDay);
+            isEndingTriggered = finalOutcome != null && finalOutcome.triggerEnding;
         }
 
         currentEvent = null;
+        return isEndingTriggered;
     }
 
     private void ApplyOutcome(EventOutcome outcome, int currentDay)
@@ -432,9 +437,9 @@ public class EventManager : MonoBehaviour
 
     private void TriggerEnding(string endingID)
     {
-        if (SceneFadeManager.Instance != null)
+        if (!string.IsNullOrWhiteSpace(endingID))
         {
-            SceneFadeManager.Instance.LoadSceneWithFade(endingID);
+            SceneManager.LoadScene(endingID.Trim());
         }
     }
 
